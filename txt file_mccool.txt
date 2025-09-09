@@ -1,0 +1,66 @@
+# Description of Shannon Information Gain Simulation and Plotting Code
+
+## Overview
+
+This project focuses on estimating and visualizing **Shannon Information Gain (SIG)** in **life testing under Type-I censoring**, specifically using the **McCool dataset**. The approach follows a **Bayesian framework**, with parameter inference via **Metropolis-Hastings (MH)** and post-processing using **monotonic regression** to determine optimal censoring time `T_c` and sample size `n`.
+
+---
+
+## 1. `MH_application.R` - Metropolis-Hastings Simulation
+
+This script:
+- Loads lifetime data and covariates from the McCool dataset.
+- Specifies a model where failure rate depends on covariates via \( \lambda = \exp(b_0 + b_1 X) \).
+- Constructs prior distributions based on initial maximum likelihood estimates (MLE) and their variability.
+- Simulates datasets under different values of `n` and `T_c` by generating failure counts and observed/censored times.
+- Uses Metropolis-Hastings sampling to draw posterior samples of parameters and design variables.
+- Saves simulation output into a series of `.RData` result files for further analysis.
+
+---
+
+## 2. Combining and Thinning Results
+
+After MH simulation, all result files are loaded and posterior draws of `T_c` and `n` are collected. These samples are thinned to reduce autocorrelation and ensure independent estimates. The cleaned samples are then ready for density estimation and plotting.
+
+---
+
+## 3. Plotting Scripts
+
+### `Plot2DRaw(Tc.vec, N.vec)`
+Creates a 3D histogram and 2D density plot of raw posterior samples for `(T_c, n)`.
+
+### `Plot2DMonoDen(Tc.vec, N.vec)`
+Performs smooth bivariate density estimation with **monotonicity constraints** using constrained B-splines. This produces a smooth contour and surface plot over `T_c` and `n`, showing where the information gain is maximized.
+
+### `Plot1DMonoDen(dat1)`
+Generates monotonic density plots for a single variable such as `T_c` or `n`.
+
+---
+
+## 4. Cost Functions and Evaluation
+
+### `G_n_Tc_1()`
+Evaluates the expected **Shannon Information Gain** \( G(n, T_c) \) for various lifetime models (e.g., exponential or Weibull), integrated over the posterior.
+
+### `G_Tc()` and `G_n()`
+Vectorized wrappers to evaluate SIG over a range of values for censoring time or sample size respectively.
+
+### `BFI()`
+Computes the **Bayesian Fisher Information (BFI)** using closed-form or approximate expressions under given priors and model assumptions.
+
+---
+
+## Outputs
+
+- Raw density visualizations (e.g., `Raw2D.pdf`).
+- Smooth posterior density surfaces (`Smooth2D.pdf`).
+- Optimal design configurations (`T_c`, `n`) can be selected from these visual summaries or further numerical optimization.
+
+---
+
+## Usage
+
+Once all MH result files (e.g., `mccool51.RData` to `mccool73.RData`) are stored in the working directory, run the plotting functions to visualize and analyze posterior densities. These help identify optimal experimental setups under Bayesian design criteria.
+
+---
+
